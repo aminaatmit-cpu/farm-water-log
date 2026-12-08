@@ -1,0 +1,49 @@
+import { Link, useParams } from "react-router-dom"
+import ReadingsChart from "@/components/readings/ReadingsChart"
+import ReadingsTable from "@/components/readings/ReadingsTable"
+import SummaryCards from "@/components/readings/SummaryCards"
+import { EmptyState, ErrorAlert, LoadingBlock } from "@/components/StatusMessage"
+import { Button } from "@/components/ui/button"
+import { api } from "@/lib/api"
+import { useApi } from "@/lib/useApi"
+
+export default function FarmDetailPage() {
+  const farmId = Number(useParams().farmId)
+  // One call that loads everything this page needs
+  const page = useApi(
+    () => Promise.all([api.getFarm(farmId), api.getSummary(farmId), api.listReadings(farmId)]),
+    [farmId],
+  )
+
+  if (page.loading) return <LoadingBlock />
+  if (page.error) return <ErrorAlert message={page.error} />
+  if (!page.data) return null
+  const [farm, summary, readings] = page.data
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <Link to="/" className="text-sm text-muted-foreground">← All farms</Link>
+          <h1 className="text-2xl font-semibold">{farm.name}</h1>
+          <p className="text-muted-foreground">
+            {farm.owner_name} · <span className="capitalize">{farm.crop}</span> · {farm.area_hectares} ha ·{" "}
+            {farm.irrigation_type} · automation since {farm.automation_installed_on}
+          </p>
+        </div>
+        <Button asChild><Link to={`/farms/${farm.id}/add`}>Add readings</Link></Button>
+      </div>
+
+      <SummaryCards summary={summary} />
+
+      {readings.length === 0 ? (
+        <EmptyState text="No readings yet. Use “Add readings” to log one or upload a CSV." />
+      ) : (
+        <>
+          <ReadingsChart readings={readings} automationDate={farm.automation_installed_on} />
+          <ReadingsTable readings={readings} />
+        </>
+      )}
+    </div>
+  )
+}
