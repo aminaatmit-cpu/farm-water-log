@@ -7,8 +7,9 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import get_farm_or_404
 from ..models import MeterReading
-from ..schemas import ReadingCreate, ReadingOut, UploadResult
+from ..schemas import ReadingCreate, ReadingOut, Summary, UploadResult
 from ..services.readings import import_csv, save_reading
+from ..services.summary import compute_summary
 
 router = APIRouter(prefix="/farms/{farm_id}", tags=["readings"])
 
@@ -43,3 +44,9 @@ def upload_readings(farm_id: int, file: UploadFile = File(...), db: Session = De
     if not (file.filename or "").lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Please upload a .csv file")
     return import_csv(db, farm, file.file.read())
+
+
+@router.get("/summary", response_model=Summary)
+def get_summary(farm_id: int, db: Session = Depends(get_db)):
+    farm = get_farm_or_404(db, farm_id)
+    return compute_summary(farm.automation_installed_on, farm.readings)
