@@ -1,8 +1,10 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 
 from .database import Base, engine
-from .routers import farms
+from .routers import farms, readings
+from .services.readings import ReadingRejected
 
 Base.metadata.create_all(bind=engine)  # creates the tables on first run
 
@@ -15,4 +17,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.exception_handler(ReadingRejected)
+def handle_rejected_reading(request: Request, exc: ReadingRejected):
+    return JSONResponse(status_code=exc.status_code, content={"detail": exc.reason})
+
+
 app.include_router(farms.router)
+app.include_router(readings.router)
