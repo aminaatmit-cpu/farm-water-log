@@ -1,4 +1,5 @@
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -21,6 +22,16 @@ app.add_middleware(
 @app.exception_handler(ReadingRejected)
 def handle_rejected_reading(request: Request, exc: ReadingRejected):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.reason})
+
+
+@app.exception_handler(RequestValidationError)
+def handle_validation_error(request: Request, exc: RequestValidationError):
+    """Turn Pydantic's list of errors into one readable sentence for the frontend."""
+    messages = []
+    for error in exc.errors():
+        field = ".".join(str(part) for part in error["loc"] if part not in ("body", "query", "path"))
+        messages.append(f"{field}: {error['msg']}" if field else error["msg"])
+    return JSONResponse(status_code=422, content={"detail": "; ".join(messages)})
 
 
 app.include_router(farms.router)
