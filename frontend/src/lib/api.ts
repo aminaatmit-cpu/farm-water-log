@@ -1,4 +1,4 @@
-import type { Farm, FarmInput, Reading, Summary, UploadResult, VerifyResult } from "@/types"
+import type { Farm, FarmInput, RainCheck, Reading, Summary, UploadResult, VerifyResult } from "@/types"
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
@@ -41,6 +41,7 @@ export const api = {
     request<UploadResult>(`/farms/${farmId}/readings/upload`, filePost(file)),
   verifyEvidence: (file: File) => request<VerifyResult>("/evidence/verify", filePost(file)),
   getSummary: (farmId: number) => request<Summary>(`/farms/${farmId}/summary`),
+  getRainCheck: (farmId: number) => request<RainCheck>(`/farms/${farmId}/rain-check`),
   /** A plain link, not a fetch: the browser downloads the file itself. */
   evidenceCsvUrl: (farmId: number) => `${API_URL}/farms/${farmId}/export.csv`,
 }

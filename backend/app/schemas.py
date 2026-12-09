@@ -14,6 +14,8 @@ class FarmCreate(BaseModel):
     crop: str = Field(min_length=1, max_length=50)
     irrigation_type: IrrigationType
     automation_installed_on: date
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
 
 class FarmUpdate(BaseModel):
@@ -25,6 +27,8 @@ class FarmUpdate(BaseModel):
     crop: str | None = Field(default=None, min_length=1, max_length=50)
     irrigation_type: IrrigationType | None = None
     automation_installed_on: date | None = None
+    latitude: float | None = Field(default=None, ge=-90, le=90)
+    longitude: float | None = Field(default=None, ge=-180, le=180)
 
 
 class FarmOut(FarmCreate):
@@ -77,3 +81,17 @@ class VerifyResult(BaseModel):
     valid: bool
     reason: str
     farm_name: str | None = None
+
+
+class RainCheck(BaseModel):
+    plain_reduction_percent: float
+    baseline_rain_mm_per_day: float
+    post_rain_mm_per_day: float
+    m3_per_mm_rain: float
+    rain_effect_used: bool
+    expected_post_daily: float
+    actual_post_daily: float
+    adjusted_reduction_percent: float
+    adjusted_water_saved_m3: float
+    days_matched: int
+    verdict: str

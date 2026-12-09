@@ -16,6 +16,9 @@ class Farm(Base):
     crop: Mapped[str] = mapped_column(String(50), index=True)
     irrigation_type: Mapped[str] = mapped_column(String(20))
     automation_installed_on: Mapped[date]
+    # Optional location, used only for the rain check
+    latitude: Mapped[float | None] = mapped_column(default=None)
+    longitude: Mapped[float | None] = mapped_column(default=None)
 
     readings: Mapped[list["MeterReading"]] = relationship(
         back_populates="farm",

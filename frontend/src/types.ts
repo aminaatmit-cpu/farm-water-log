@@ -8,6 +8,8 @@ export interface Farm {
   crop: string
   irrigation_type: IrrigationType
   automation_installed_on: string // "YYYY-MM-DD"
+  latitude: number | null
+  longitude: number | null
 }
 
 export type FarmInput = Omit<Farm, "id">
@@ -46,4 +48,18 @@ export interface VerifyResult {
   valid: boolean
   reason: string
   farm_name: string | null
+}
+
+export interface RainCheck {
+  plain_reduction_percent: number
+  baseline_rain_mm_per_day: number
+  post_rain_mm_per_day: number
+  m3_per_mm_rain: number
+  rain_effect_used: boolean
+  expected_post_daily: number
+  actual_post_daily: number
+  adjusted_reduction_percent: number
+  adjusted_water_saved_m3: number
+  days_matched: number
+  verdict: string
 }

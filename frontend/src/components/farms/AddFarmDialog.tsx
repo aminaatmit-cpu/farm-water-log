@@ -12,6 +12,7 @@ import type { FarmInput, IrrigationType } from "@/types"
 const EMPTY_FORM = {
   name: "", owner_name: "", area_hectares: "", crop: "",
   irrigation_type: "drip" as IrrigationType, automation_installed_on: "",
+  latitude: "", longitude: "",
 }
 type FormState = typeof EMPTY_FORM
 
@@ -23,6 +24,10 @@ function validate(form: FormState): Record<string, string> {
   if (!(Number(form.area_hectares) > 0)) errors.area_hectares = "Area must be greater than 0"
   if (!form.crop.trim()) errors.crop = "Crop is required"
   if (!form.automation_installed_on) errors.automation_installed_on = "Pick a date"
+  // Location is optional (only used for the rain check), but it needs both halves and real ranges
+  if ((form.latitude === "") !== (form.longitude === "")) errors.longitude = "Give both latitude and longitude, or neither"
+  if (form.latitude !== "" && !(Math.abs(Number(form.latitude)) <= 90)) errors.latitude = "Latitude must be between -90 and 90"
+  if (form.longitude !== "" && !(Math.abs(Number(form.longitude)) <= 180)) errors.longitude = "Longitude must be between -180 and 180"
   return errors
 }
 
@@ -56,6 +61,8 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
       owner_name: form.owner_name.trim(),
       crop: form.crop.trim().toLowerCase(),
       area_hectares: Number(form.area_hectares),
+      latitude: form.latitude === "" ? null : Number(form.latitude),
+      longitude: form.longitude === "" ? null : Number(form.longitude),
     }
     setSaving(true)
     setServerError(null)
@@ -103,6 +110,11 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
             </Select>
           </div>
           {field("automation_installed_on", "Automation installed on", "date")}
+          <div className="grid grid-cols-2 gap-3">
+            {field("latitude", "Latitude (optional)", "number")}
+            {field("longitude", "Longitude (optional)", "number")}
+          </div>
+          <p className="-mt-1 text-xs text-muted-foreground">Location lets the app check the saving against real rainfall.</p>
           {serverError && <ErrorAlert message={serverError} />}
           <Button type="submit" disabled={saving} className="w-full">
             {saving ? "Saving…" : "Create farm"}

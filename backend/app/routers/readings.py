@@ -7,10 +7,11 @@ from sqlalchemy.orm import Session
 from ..database import get_db
 from ..deps import get_farm_or_404
 from ..models import MeterReading
-from ..schemas import ReadingCreate, ReadingOut, Summary, UploadResult
+from ..schemas import RainCheck, ReadingCreate, ReadingOut, Summary, UploadResult
 from ..services.export import build_evidence_csv
 from ..services.readings import import_csv, save_reading
 from ..services.summary import compute_summary
+from ..services.weather import build_rain_check
 
 router = APIRouter(prefix="/farms/{farm_id}", tags=["readings"])
 
@@ -61,3 +62,9 @@ def export_evidence(farm_id: int, db: Session = Depends(get_db)):
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="farm-{farm.id}-evidence.csv"'},
     )
+
+
+@router.get("/rain-check", response_model=RainCheck)
+def rain_check(farm_id: int, db: Session = Depends(get_db)):
+    """Is the saving real, or did it just rain more? Uses daily rainfall from Open-Meteo."""
+    return build_rain_check(get_farm_or_404(db, farm_id))

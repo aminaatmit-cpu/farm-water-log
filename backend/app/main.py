@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from .database import Base, engine
 from .routers import evidence, farms, readings
 from .services.readings import ReadingRejected
+from .services.weather import WeatherUnavailable
 
 Base.metadata.create_all(bind=engine)  # creates the tables on first run
 
@@ -22,6 +23,11 @@ app.add_middleware(
 @app.exception_handler(ReadingRejected)
 def handle_rejected_reading(request: Request, exc: ReadingRejected):
     return JSONResponse(status_code=exc.status_code, content={"detail": exc.reason})
+
+
+@app.exception_handler(WeatherUnavailable)
+def handle_weather_unavailable(request: Request, exc: WeatherUnavailable):
+    return JSONResponse(status_code=502, content={"detail": str(exc)})
 
 
 @app.exception_handler(RequestValidationError)

@@ -1,5 +1,6 @@
 import { Download, Plus } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
+import RainCheckCard from "@/components/readings/RainCheckCard"
 import ReadingsChart from "@/components/readings/ReadingsChart"
 import ReadingsTable from "@/components/readings/ReadingsTable"
 import SummaryCards from "@/components/readings/SummaryCards"
@@ -43,6 +44,8 @@ export default function FarmDetailPage() {
       </div>
 
       <SummaryCards summary={summary} />
+
+      {summary.status === "ok" && <RainCheckCard farm={farm} />}
 
       {readings.length === 0 ? (
         <EmptyState text="No readings yet. Use “Add readings” to log one or upload a CSV." />
