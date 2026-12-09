@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { toast } from "sonner"
 import { ErrorAlert } from "@/components/StatusMessage"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -23,7 +24,9 @@ export default function SingleReadingForm({ farmId }: { farmId: number }) {
     setSaving(true)
     setError(null)
     try {
-      setSaved(await api.addReading(farmId, { reading_date: date, volume_m3: Number(volume) }))
+      const reading = await api.addReading(farmId, { reading_date: date, volume_m3: Number(volume) })
+      setSaved(reading)
+      toast.success(`Saved ${reading.volume_m3} m³ for ${reading.reading_date}`)
       setVolume("")
     } catch (e) {
       setError((e as Error).message) // e.g. "Duplicate date 2026-07-01" from the API

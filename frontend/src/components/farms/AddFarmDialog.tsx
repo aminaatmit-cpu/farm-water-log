@@ -1,3 +1,4 @@
+import { toast } from "sonner"
 import { useState, type FormEvent } from "react"
 import { ErrorAlert } from "@/components/StatusMessage"
 import { Button } from "@/components/ui/button"
@@ -59,7 +60,8 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
     setSaving(true)
     setServerError(null)
     try {
-      await api.createFarm(payload)
+      const farm = await api.createFarm(payload)
+      toast.success(`${farm.name} added`)
       setForm(EMPTY_FORM)
       handleOpenChange(false)
       onCreated()

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react"
 import { Link } from "react-router-dom"
+import { toast } from "sonner"
 import FileDropZone from "@/components/FileDropZone"
 import { ErrorAlert } from "@/components/StatusMessage"
 import { Button } from "@/components/ui/button"
@@ -21,7 +22,11 @@ export default function CsvUploadCard({ farmId }: { farmId: number }) {
     setError(null)
     setResult(null)
     try {
-      setResult(await api.uploadCsv(farmId, file))
+      const uploaded = await api.uploadCsv(farmId, file)
+      setResult(uploaded)
+      toast.success(`Imported ${uploaded.saved} readings`, {
+        description: `${uploaded.flagged} flagged, ${uploaded.rejected.length} rejected`,
+      })
     } catch (e) {
       setError((e as Error).message)
     } finally {

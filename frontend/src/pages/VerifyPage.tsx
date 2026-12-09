@@ -52,7 +52,7 @@ export default function VerifyPage() {
           role="status"
           className={`flex items-start gap-3 rounded-xl p-4 animate-in fade-in zoom-in-95 ${result.valid ? "bg-pastel-mint" : "bg-pastel-pink"}`}
         >
-          {result.valid ? <ShieldCheck className="size-8 shrink-0 text-emerald-700" /> : <ShieldAlert className="size-8 shrink-0 text-rose-700" />}
+          {result.valid ? <ShieldCheck className="size-8 shrink-0 text-emerald-700 dark:text-emerald-300" /> : <ShieldAlert className="size-8 shrink-0 text-rose-700 dark:text-rose-300" />}
           <div>
             <p className="text-lg font-semibold">{result.valid ? "Authentic" : "Not authentic"}</p>
             {result.farm_name && <p className="text-sm">Farm: {result.farm_name}</p>}
