@@ -71,3 +71,9 @@ class Summary(BaseModel):
     water_saved_m3: float | None = None
     credits: int | None = None
     message: str | None = None
+
+
+class VerifyResult(BaseModel):
+    valid: bool
+    reason: str
+    farm_name: str | None = None

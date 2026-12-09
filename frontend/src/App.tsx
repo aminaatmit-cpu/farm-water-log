@@ -1,8 +1,9 @@
-import { Droplets } from "lucide-react"
-import { BrowserRouter, Link, Route, Routes } from "react-router-dom"
+import { Droplets, ShieldCheck } from "lucide-react"
+import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom"
 import AddReadingsPage from "@/pages/AddReadingsPage"
 import FarmDetailPage from "@/pages/FarmDetailPage"
 import FarmsPage from "@/pages/FarmsPage"
+import VerifyPage from "@/pages/VerifyPage"
 
 export default function App() {
   return (
@@ -18,6 +19,14 @@ export default function App() {
           <span className="hidden text-sm text-muted-foreground sm:inline">
             Track water use and savings after irrigation automation
           </span>
+          <NavLink
+            to="/verify"
+            className={({ isActive }) =>
+              `ml-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/60 ${isActive ? "bg-white/70" : ""}`
+            }
+          >
+            <ShieldCheck className="size-4" /> Verify evidence
+          </NavLink>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-6">
@@ -25,6 +34,7 @@ export default function App() {
           <Route path="/" element={<FarmsPage />} />
           <Route path="/farms/:farmId" element={<FarmDetailPage />} />
           <Route path="/farms/:farmId/add" element={<AddReadingsPage />} />
+          <Route path="/verify" element={<VerifyPage />} />
         </Routes>
       </main>
     </BrowserRouter>

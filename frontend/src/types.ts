@@ -41,3 +41,9 @@ export interface Summary {
   credits: number | null
   message: string | null
 }
+
+export interface VerifyResult {
+  valid: boolean
+  reason: string
+  farm_name: string | null
+}

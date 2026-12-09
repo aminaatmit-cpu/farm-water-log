@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .database import Base, engine
-from .routers import farms, readings
+from .routers import evidence, farms, readings
 from .services.readings import ReadingRejected
 
 Base.metadata.create_all(bind=engine)  # creates the tables on first run
@@ -36,3 +36,4 @@ def handle_validation_error(request: Request, exc: RequestValidationError):
 
 app.include_router(farms.router)
 app.include_router(readings.router)
+app.include_router(evidence.router)

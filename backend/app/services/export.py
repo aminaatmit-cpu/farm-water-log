@@ -4,6 +4,7 @@ import io
 from datetime import date
 
 from ..models import Farm
+from .evidence import append_signature
 from .summary import compute_summary
 
 SUMMARY_FIELDS = [
@@ -36,4 +37,4 @@ def build_evidence_csv(farm: Farm) -> str:
             r.reading_date, r.volume_m3, r.source, period,
             "no" if r.is_flagged else "yes", r.flag_reason or "",
         ])
-    return out.getvalue()
+    return append_signature(out.getvalue())

@@ -1,4 +1,4 @@
-import type { Farm, FarmInput, Reading, Summary, UploadResult } from "@/types"
+import type { Farm, FarmInput, Reading, Summary, UploadResult, VerifyResult } from "@/types"
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
@@ -23,6 +23,12 @@ const jsonPost = (body: unknown): RequestInit => ({
   body: JSON.stringify(body),
 })
 
+const filePost = (file: File): RequestInit => {
+  const form = new FormData()
+  form.append("file", file)
+  return { method: "POST", body: form }
+}
+
 export const api = {
   listFarms: (crop?: string) =>
     request<Farm[]>(`/farms${crop ? `?crop=${encodeURIComponent(crop)}` : ""}`),
@@ -31,11 +37,9 @@ export const api = {
   listReadings: (farmId: number) => request<Reading[]>(`/farms/${farmId}/readings`),
   addReading: (farmId: number, reading: { reading_date: string; volume_m3: number }) =>
     request<Reading>(`/farms/${farmId}/readings`, jsonPost(reading)),
-  uploadCsv: (farmId: number, file: File) => {
-    const form = new FormData()
-    form.append("file", file)
-    return request<UploadResult>(`/farms/${farmId}/readings/upload`, { method: "POST", body: form })
-  },
+  uploadCsv: (farmId: number, file: File) =>
+    request<UploadResult>(`/farms/${farmId}/readings/upload`, filePost(file)),
+  verifyEvidence: (file: File) => request<VerifyResult>("/evidence/verify", filePost(file)),
   getSummary: (farmId: number) => request<Summary>(`/farms/${farmId}/summary`),
   /** A plain link, not a fetch: the browser downloads the file itself. */
   evidenceCsvUrl: (farmId: number) => `${API_URL}/farms/${farmId}/export.csv`,

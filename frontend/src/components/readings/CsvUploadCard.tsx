@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from "react"
 import { Link } from "react-router-dom"
+import FileDropZone from "@/components/FileDropZone"
 import { ErrorAlert } from "@/components/StatusMessage"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
 import type { UploadResult } from "@/types"
@@ -37,8 +37,8 @@ export default function CsvUploadCard({ farmId }: { farmId: number }) {
       </CardHeader>
       <CardContent className="space-y-4">
         <form onSubmit={handleSubmit} className="space-y-3">
-          <Input type="file" accept=".csv" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
-          <Button type="submit" disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</Button>
+          <FileDropZone file={file} onFile={setFile} hint="Columns: reading_date,volume_m3" />
+          <Button type="submit" className="w-full" disabled={uploading}>{uploading ? "Uploading…" : "Upload"}</Button>
         </form>
         {error && <ErrorAlert message={error} />}
         {result && (
