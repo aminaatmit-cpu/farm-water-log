@@ -55,3 +55,20 @@ def test_sample_csv_end_to_end(client, farm_id):
     assert summary["baseline_count"] == 60
     assert summary["post_count"] == 60
     assert summary["credits"] == 2
+
+
+def test_evidence_export_contains_summary_and_readings(client, farm_id):
+    with SAMPLE_CSV.open("rb") as f:
+        client.post(f"/farms/{farm_id}/readings/upload",
+                    files={"file": ("green_acres_readings.csv", f, "text/csv")})
+    response = client.get(f"/farms/{farm_id}/export.csv")
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    body = response.text
+    assert "summary,credits,2" in body
+    assert "2026-08-20,395.0,csv,baseline,no," in body  # flagged spike is listed but excluded
+    assert body.count("\n2026-") == 122
+
+
+def test_evidence_export_unknown_farm_returns_404(client):
+    assert client.get("/farms/999/export.csv").status_code == 404

@@ -1,6 +1,6 @@
 from datetime import date
 
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,7 @@ from ..database import get_db
 from ..deps import get_farm_or_404
 from ..models import MeterReading
 from ..schemas import ReadingCreate, ReadingOut, Summary, UploadResult
+from ..services.export import build_evidence_csv
 from ..services.readings import import_csv, save_reading
 from ..services.summary import compute_summary
 
@@ -50,3 +51,13 @@ def upload_readings(farm_id: int, file: UploadFile = File(...), db: Session = De
 def get_summary(farm_id: int, db: Session = Depends(get_db)):
     farm = get_farm_or_404(db, farm_id)
     return compute_summary(farm.automation_installed_on, farm.readings)
+
+
+@router.get("/export.csv")
+def export_evidence(farm_id: int, db: Session = Depends(get_db)):
+    farm = get_farm_or_404(db, farm_id)
+    return Response(
+        content=build_evidence_csv(farm),
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="farm-{farm.id}-evidence.csv"'},
+    )
