@@ -1,3 +1,4 @@
+import { Download, Plus } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
 import ReadingsChart from "@/components/readings/ReadingsChart"
 import ReadingsTable from "@/components/readings/ReadingsTable"
@@ -31,7 +32,14 @@ export default function FarmDetailPage() {
             {farm.irrigation_type} · automation since {farm.automation_installed_on}
           </p>
         </div>
-        <Button asChild><Link to={`/farms/${farm.id}/add`}>Add readings</Link></Button>
+        <div className="flex gap-2">
+          {readings.length > 0 && (
+            <Button asChild variant="outline">
+              <a href={api.evidenceCsvUrl(farm.id)}><Download /> Evidence pack</a>
+            </Button>
+          )}
+          <Button asChild><Link to={`/farms/${farm.id}/add`}><Plus /> Add readings</Link></Button>
+        </div>
       </div>
 
       <SummaryCards summary={summary} />
@@ -40,7 +48,12 @@ export default function FarmDetailPage() {
         <EmptyState text="No readings yet. Use “Add readings” to log one or upload a CSV." />
       ) : (
         <>
-          <ReadingsChart readings={readings} automationDate={farm.automation_installed_on} />
+          <ReadingsChart
+            readings={readings}
+            automationDate={farm.automation_installed_on}
+            baselineDaily={summary.baseline_daily}
+            postDaily={summary.post_daily}
+          />
           <ReadingsTable readings={readings} />
         </>
       )}

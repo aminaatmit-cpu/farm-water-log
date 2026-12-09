@@ -37,4 +37,6 @@ export const api = {
     return request<UploadResult>(`/farms/${farmId}/readings/upload`, { method: "POST", body: form })
   },
   getSummary: (farmId: number) => request<Summary>(`/farms/${farmId}/summary`),
+  /** A plain link, not a fetch: the browser downloads the file itself. */
+  evidenceCsvUrl: (farmId: number) => `${API_URL}/farms/${farmId}/export.csv`,
 }
