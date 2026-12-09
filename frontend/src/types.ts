@@ -35,6 +35,8 @@ export interface Summary {
   baseline_daily: number | null
   post_daily: number | null
   reduction_percent: number | null
+  reduction_ci_low: number | null
+  reduction_ci_high: number | null
   water_saved_m3: number | null
   credits: number | null
   message: string | null

@@ -8,7 +8,7 @@ from .summary import compute_summary
 
 SUMMARY_FIELDS = [
     "status", "baseline_count", "post_count", "baseline_daily", "post_daily",
-    "reduction_percent", "water_saved_m3", "credits",
+    "reduction_percent", "reduction_ci_low", "reduction_ci_high", "water_saved_m3", "credits",
 ]
 
 

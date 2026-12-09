@@ -66,6 +66,8 @@ class Summary(BaseModel):
     baseline_daily: float | None = None
     post_daily: float | None = None
     reduction_percent: float | None = None
+    reduction_ci_low: float | None = None  # 95% bootstrap range for reduction_percent
+    reduction_ci_high: float | None = None
     water_saved_m3: float | None = None
     credits: int | None = None
     message: str | None = None
