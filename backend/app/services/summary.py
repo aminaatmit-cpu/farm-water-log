@@ -23,6 +23,8 @@ def reduction_confidence_interval(
     Needs at least 2 readings in each period, otherwise there is no spread to measure."""
     if len(baseline) < 2 or len(post) < 2:
         return None
+    # Sort first: the range must depend only on the values, not on the order they were stored in.
+    baseline, post = sorted(baseline), sorted(post)
     rng = random.Random(BOOTSTRAP_SEED)
     results = []
     for _ in range(rounds):
