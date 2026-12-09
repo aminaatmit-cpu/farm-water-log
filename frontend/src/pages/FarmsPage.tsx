@@ -2,6 +2,8 @@ import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import AddFarmDialog from "@/components/farms/AddFarmDialog"
 import { EmptyState, ErrorAlert, LoadingBlock } from "@/components/StatusMessage"
+import { Badge } from "@/components/ui/badge"
+import { Card } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { api } from "@/lib/api"
@@ -35,28 +37,31 @@ export default function FarmsPage() {
       {farms.error && <ErrorAlert message={farms.error} />}
       {farms.data?.length === 0 && <EmptyState text="No farms yet. Click “Add farm” to create one." />}
       {farms.data && farms.data.length > 0 && (
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Name</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Crop</TableHead>
-              <TableHead className="text-right">Area (ha)</TableHead>
-              <TableHead>Automation date</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {farms.data.map((farm) => (
-              <TableRow key={farm.id} className="cursor-pointer" onClick={() => navigate(`/farms/${farm.id}`)}>
-                <TableCell className="font-medium">{farm.name}</TableCell>
-                <TableCell>{farm.owner_name}</TableCell>
-                <TableCell className="capitalize">{farm.crop}</TableCell>
-                <TableCell className="text-right">{farm.area_hectares}</TableCell>
-                <TableCell>{farm.automation_installed_on}</TableCell>
+        <Card className="py-0">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Owner</TableHead>
+                <TableHead>Crop</TableHead>
+                <TableHead className="text-right">Area (ha)</TableHead>
+                <TableHead>Automation date</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+            </TableHeader>
+            <TableBody>
+              {farms.data.map((farm) => (
+                <TableRow key={farm.id} className="cursor-pointer hover:bg-pastel-lavender/60"
+                          onClick={() => navigate(`/farms/${farm.id}`)}>
+                  <TableCell className="font-medium">{farm.name}</TableCell>
+                  <TableCell>{farm.owner_name}</TableCell>
+                  <TableCell><Badge variant="secondary" className="capitalize">{farm.crop}</Badge></TableCell>
+                  <TableCell className="text-right">{farm.area_hectares}</TableCell>
+                  <TableCell>{farm.automation_installed_on}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </Card>
       )}
     </div>
   )

@@ -48,7 +48,7 @@ export default function SingleReadingForm({ farmId }: { farmId: number }) {
           </div>
           {error && <ErrorAlert message={error} />}
           {saved && (
-            <Alert>
+            <Alert className={saved.is_flagged ? "bg-pastel-peach" : "bg-pastel-mint"}>
               <AlertDescription>
                 Saved {saved.volume_m3} m³ for {saved.reading_date}.
                 {saved.is_flagged && ` Flagged: ${saved.flag_reason}`}

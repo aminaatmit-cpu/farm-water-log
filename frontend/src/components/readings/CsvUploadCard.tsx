@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react"
+import { Link } from "react-router-dom"
 import { ErrorAlert } from "@/components/StatusMessage"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -42,10 +43,10 @@ export default function CsvUploadCard({ farmId }: { farmId: number }) {
         {error && <ErrorAlert message={error} />}
         {result && (
           <div className="space-y-3">
-            <div className="flex gap-6">
-              <p><span className="text-2xl font-semibold">{result.saved}</span> saved</p>
-              <p><span className="text-2xl font-semibold text-amber-600">{result.flagged}</span> flagged</p>
-              <p><span className="text-2xl font-semibold text-destructive">{result.rejected.length}</span> rejected</p>
+            <div className="grid grid-cols-3 gap-2 text-center">
+              <p className="rounded-lg bg-pastel-mint p-3"><span className="block text-2xl font-semibold">{result.saved}</span>saved</p>
+              <p className="rounded-lg bg-pastel-peach p-3"><span className="block text-2xl font-semibold">{result.flagged}</span>flagged</p>
+              <p className="rounded-lg bg-pastel-pink p-3"><span className="block text-2xl font-semibold">{result.rejected.length}</span>rejected</p>
             </div>
             {result.rejected.length > 0 && (
               <Table>
@@ -59,6 +60,9 @@ export default function CsvUploadCard({ farmId }: { farmId: number }) {
                 </TableBody>
               </Table>
             )}
+            <Button asChild variant="outline" className="w-full">
+              <Link to={`/farms/${farmId}`}>View farm summary →</Link>
+            </Button>
           </div>
         )}
       </CardContent>

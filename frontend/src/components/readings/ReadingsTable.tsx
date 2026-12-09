@@ -19,7 +19,7 @@ export default function ReadingsTable({ readings }: { readings: Reading[] }) {
           </TableHeader>
           <TableBody>
             {readings.map((r) => (
-              <TableRow key={r.id} className={r.is_flagged ? "bg-red-50 hover:bg-red-100" : undefined}>
+              <TableRow key={r.id} className={r.is_flagged ? "bg-pastel-pink hover:bg-pastel-pink/70" : undefined}>
                 <TableCell>{r.reading_date}</TableCell>
                 <TableCell className="text-right">{r.volume_m3.toFixed(1)}</TableCell>
                 <TableCell>{r.source}</TableCell>

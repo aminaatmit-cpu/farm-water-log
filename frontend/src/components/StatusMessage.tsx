@@ -15,5 +15,5 @@ export function ErrorAlert({ message }: { message: string }) {
 }
 
 export function EmptyState({ text }: { text: string }) {
-  return <p className="rounded-md border border-dashed p-8 text-center text-muted-foreground">{text}</p>
+  return <p className="rounded-xl border-2 border-dashed bg-pastel-lavender/40 p-10 text-center text-muted-foreground">{text}</p>
 }
