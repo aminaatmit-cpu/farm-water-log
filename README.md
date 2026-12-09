@@ -6,7 +6,9 @@ A small full-stack app that records a farm's daily water use and works out how m
 after irrigation automation was installed (Airrigate intern assignment).
 
 - **Backend:** Python 3.11+, FastAPI, SQLAlchemy, SQLite
-- **Frontend:** React + TypeScript (Vite), Tailwind CSS, shadcn/ui (chart = shadcn chart / Recharts)
+- **Frontend:** React + TypeScript (Vite), Tailwind CSS, shadcn/ui (chart = shadcn chart / Recharts), sonner toasts
+- **Tests:** pytest + Hypothesis (property-based), Vitest + Testing Library, Playwright end-to-end; all in CI
+- **Rainfall:** [Open-Meteo](https://open-meteo.com/) historical archive (free, no API key)
 
 ## Run it (about 5 minutes)
 
@@ -32,20 +34,24 @@ npm run dev
 Open http://localhost:5173.
 
 ### 3. Try the sample data
-Add farm → Green Acres / R. Sharma / 4.5 ha / sugarcane / drip / 2026-09-01 →
-open it → Add readings → upload `backend/tests/green_acres_readings.csv`.
+Add farm → Green Acres / R. Sharma / 4.5 ha / sugarcane / drip / 2026-09-01 / latitude 18.52 / longitude 73.86
+(Pune) → open it → Add readings → upload `backend/tests/green_acres_readings.csv` → back on the farm page,
+**Run rain check**, download the **Evidence pack**, then drop it on **Verify evidence**.
 
 ### Tests
 ```
-cd backend
-pytest -q
+cd backend && pytest -q            # 36 tests: API rules, summary maths, Hypothesis properties, evidence, rain check
+cd frontend && npm test            # 16 component tests (Vitest + Testing Library)
+cd frontend && npm run test:e2e    # Playwright: the whole journey in a real browser
 ```
+The end-to-end test starts its own backend (port 8001, throwaway database via `FARM_DB_PATH`) and frontend
+(port 5174), so it never touches your data. Locally it uses the installed Microsoft Edge; CI uses Chromium.
 
 ## Data model
 
 | Table | Columns |
 |---|---|
-| **farms** | id, name, owner_name, area_hectares (> 0), crop, irrigation_type (flood / drip / sprinkler), automation_installed_on |
+| **farms** | id, name, owner_name, area_hectares (> 0), crop, irrigation_type (flood / drip / sprinkler), automation_installed_on, latitude?, longitude? (optional, for the rain check) |
 | **meter_readings** | id, farm_id → farms.id, reading_date, volume_m3, source (manual / csv), is_flagged, flag_reason |
 
 One farm has many readings. `(farm_id, reading_date)` is unique in the database.
@@ -61,7 +67,9 @@ One farm has many readings. `(farm_id, reading_date)` is unique in the database.
 | GET | /farms/{id}/readings?from=&to= | sorted by date; 400 if from > to |
 | POST | /farms/{id}/readings/upload | multipart field `file`; returns {saved, flagged, rejected[]} |
 | GET | /farms/{id}/summary | status "ok" or "insufficient_data" |
-| GET | /farms/{id}/export.csv | evidence pack download (see below) |
+| GET | /farms/{id}/export.csv | signed evidence pack download (see below) |
+| GET | /farms/{id}/rain-check | rain-adjusted saving; 400 without a location; 502 if Open-Meteo is down |
+| POST | /evidence/verify | multipart field `file`; returns {valid, reason, farm_name} |
 
 Errors are always `{"detail": "<readable message>"}`.
 
@@ -72,6 +80,22 @@ Errors are always `{"detail": "<readable message>"}`.
 - Routers only handle HTTP (lookup, status codes). The frontend talks to the API only through `src/lib/api.ts`.
 
 ## Beyond the brief
+The theme: **a water credit is a promise, so make it checkable.** Each extra answers a question a sceptical
+credit buyer would ask.
+
+- **"Is 31% real, or luck from a few odd days?" → 95% confidence range.** The Reduction card shows a
+  bootstrap range (readings re-sampled 2,000 times, middle 95% of the recomputed reductions). The seed is fixed
+  and values are sorted first, so the same readings always give the same range: anyone can re-check it.
+  A Hypothesis property test found the original version changed with reading order; that is now fixed and tested.
+- **"Was it the automation, or did it just rain more?" → Rain check.** A weather-normalised baseline (the
+  approach used to verify energy savings): fit `volume = a + b × rain` on the baseline days, predict what each
+  post-automation day would have used without automation given its real rain, and compare with what it used.
+  A positive slope (more rain → more irrigation) is treated as noise and ignored. For the sample farm near Pune
+  the baseline was the rainy monsoon (8.5 mm/day) and the post period drier (1.7 mm/day), and the saving holds:
+  **31.6% after adjustment** vs 31.4% plain.
+- **"Has this file been edited?" → Signed evidence packs + Verify page.** Each export ends with an HMAC-SHA256
+  signature of its contents (secret from `EVIDENCE_SECRET`; set it in production). The Verify page recomputes it:
+  changing one reading or the credit count makes it "Not authentic". Windows line endings don't count as tampering.
 - **Evidence pack export.** A water credit is only worth something if the saving can be shown, so the farm
   page has an *Evidence pack* button (`GET /farms/{id}/export.csv`). It returns one CSV with the farm
   details, the summary numbers and every reading, marked as baseline/post and whether it counted towards
@@ -80,7 +104,12 @@ Errors are always `{"detail": "<readable message>"}`.
   and post-automation averages, so the reduction is visible at a glance.
 - **Stale responses are ignored.** `useApi` tags each request; if the crop filter changes while a request is
   in flight, the older response is dropped instead of overwriting the newer one.
-- **CI.** GitHub Actions runs the backend tests and the frontend lint and build on every push.
+- **Testing in layers.** Example tests for every rule in the brief; property-based tests (Hypothesis) for rules
+  that must hold for *any* data (saving never negative, credits never exceed water saved, order doesn't matter);
+  component tests for the UI; one Playwright test for the whole journey, including catching a tampered pack.
+- **CI.** GitHub Actions runs backend tests, frontend lint + unit tests + build, and the Playwright journey.
+- **UX.** Drag-and-drop CSV upload (keyboard accessible), toast notifications, dark mode (remembered, no flash
+  on load), sticky header, loading skeletons.
 - **Pastel theme** done entirely through shadcn's CSS variables in `src/index.css`, so components stay stock.
 
 ## Assumptions
@@ -111,6 +140,9 @@ Errors are always `{"detail": "<readable message>"}`.
 - Use Alembic migrations instead of `create_all`, and PostgreSQL for concurrent writes.
 - Do CSV import in one transaction with a preview/confirm step (and batch inserts for big files).
 - Recalculate flags when readings are deleted or the automation date changes; add edit/delete for readings.
-- Generate a typed API client from the OpenAPI spec; add frontend tests (Vitest + Testing Library).
+- Generate a typed API client from the OpenAPI spec.
+- Sign evidence packs with a public/private key pair (Ed25519) so anyone can verify them without our server,
+  and store the rainfall used inside the pack so the rain check is reproducible offline.
+- Rain check: use a longer baseline (a full year, to cover seasons) and add temperature/evapotranspiration.
 - Add docker-compose, a PDF version of the evidence pack, pagination for long reading lists.
 - Polish the mobile layout and add a date-range filter on the farm detail page.
