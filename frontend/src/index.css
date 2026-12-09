@@ -152,4 +152,12 @@
     --pastel-sky: oklch(0.32 0.055 235);
     --pastel-lavender: oklch(0.31 0.06 300);
     --pastel-peach: oklch(0.33 0.06 60);
+    --primary: oklch(0.72 0.13 295);
+    --primary-foreground: oklch(0.18 0.03 290);
+    --ring: oklch(0.6 0.12 295);
+    --chart-1: oklch(0.74 0.12 160);
+    --chart-2: oklch(0.74 0.11 240);
+    --chart-3: oklch(0.74 0.12 330);
+    --chart-4: oklch(0.74 0.12 295);
+    --chart-5: oklch(0.68 0.19 15);
 }
