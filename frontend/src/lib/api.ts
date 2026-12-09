@@ -1,4 +1,4 @@
-import type { Farm, FarmInput, RainCheck, Reading, Summary, UploadResult, VerifyResult } from "@/types"
+import type { Farm, FarmInput, Portfolio, RainCheck, Reading, Summary, UploadResult, VerifyResult } from "@/types"
 
 const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
@@ -32,6 +32,8 @@ const filePost = (file: File): RequestInit => {
 export const api = {
   listFarms: (crop?: string) =>
     request<Farm[]>(`/farms${crop ? `?crop=${encodeURIComponent(crop)}` : ""}`),
+  getPortfolio: (crop?: string) =>
+    request<Portfolio>(`/portfolio${crop ? `?crop=${encodeURIComponent(crop)}` : ""}`),
   getFarm: (id: number) => request<Farm>(`/farms/${id}`),
   createFarm: (farm: FarmInput) => request<Farm>("/farms", jsonPost(farm)),
   listReadings: (farmId: number) => request<Reading[]>(`/farms/${farmId}/readings`),

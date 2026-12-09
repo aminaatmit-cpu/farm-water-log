@@ -161,3 +161,6 @@
     --chart-4: oklch(0.74 0.12 295);
     --chart-5: oklch(0.68 0.19 15);
 }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

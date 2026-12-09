@@ -1,9 +1,15 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Moon, Sun } from "lucide-react"
 
 /** Light/dark switch. The choice is remembered; index.html applies it before first paint. */
 export default function ThemeToggle() {
   const [dark, setDark] = useState(() => document.documentElement.classList.contains("dark"))
+
+  useEffect(() => {
+    const sync = () => setDark(document.documentElement.classList.contains("dark"))
+    window.addEventListener("theme-change", sync)
+    return () => window.removeEventListener("theme-change", sync)
+  }, [])
 
   function toggle() {
     const next = !dark

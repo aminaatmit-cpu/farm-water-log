@@ -95,3 +95,24 @@ class RainCheck(BaseModel):
     adjusted_water_saved_m3: float
     days_matched: int
     verdict: str
+
+
+class TrendPoint(BaseModel):
+    date: date
+    volume_m3: float
+
+
+class PortfolioFarm(BaseModel):
+    farm: FarmOut
+    summary: Summary
+    reading_count: int
+    flagged_count: int
+    trend: list[TrendPoint]  # unflagged daily volumes, for the sparkline
+
+
+class Portfolio(BaseModel):
+    farms: list[PortfolioFarm]
+    total_farms: int
+    total_water_saved_m3: float
+    total_credits: int
+    total_flagged: int

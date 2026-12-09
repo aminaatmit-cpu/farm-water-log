@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .database import Base, engine
-from .routers import evidence, farms, readings
+from .routers import evidence, farms, portfolio, readings
 from .services.readings import ReadingRejected
 from .services.weather import WeatherUnavailable
 
@@ -47,3 +47,4 @@ def handle_validation_error(request: Request, exc: RequestValidationError):
 app.include_router(farms.router)
 app.include_router(readings.router)
 app.include_router(evidence.router)
+app.include_router(portfolio.router)

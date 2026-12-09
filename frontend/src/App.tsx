@@ -1,6 +1,7 @@
-import { Droplets, ShieldCheck } from "lucide-react"
+import { Droplets, Search, ShieldCheck } from "lucide-react"
 import { Toaster } from "sonner"
 import { BrowserRouter, Link, NavLink, Route, Routes } from "react-router-dom"
+import CommandMenu from "@/components/CommandMenu"
 import ThemeToggle from "@/components/ThemeToggle"
 import AddReadingsPage from "@/pages/AddReadingsPage"
 import FarmDetailPage from "@/pages/FarmDetailPage"
@@ -21,10 +22,18 @@ export default function App() {
           <span className="hidden text-sm text-muted-foreground sm:inline">
             Track water use and savings after irrigation automation
           </span>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new Event("open-command-menu"))}
+            className="ml-auto hidden items-center gap-2 rounded-lg border bg-white/60 px-3 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-white/80 md:flex dark:bg-white/5 dark:hover:bg-white/10"
+          >
+            <Search className="size-4" /> Search
+            <kbd className="rounded border bg-card px-1.5 text-xs">Ctrl K</kbd>
+          </button>
           <NavLink
             to="/verify"
             className={({ isActive }) =>
-              `ml-auto flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10 ${isActive ? "bg-white/70 dark:bg-white/15" : ""}`
+              `ml-auto flex items-center gap-1.5 rounded-lg px-3 md:ml-0 py-1.5 text-sm font-medium transition-colors hover:bg-white/60 dark:hover:bg-white/10 ${isActive ? "bg-white/70 dark:bg-white/15" : ""}`
             }
           >
             <ShieldCheck className="size-4" /> <span className="hidden sm:inline">Verify evidence</span>
@@ -40,6 +49,7 @@ export default function App() {
           <Route path="/verify" element={<VerifyPage />} />
         </Routes>
       </main>
+      <CommandMenu />
       <Toaster richColors position="bottom-right" />
     </BrowserRouter>
   )

@@ -63,3 +63,19 @@ export interface RainCheck {
   days_matched: number
   verdict: string
 }
+
+export interface PortfolioFarm {
+  farm: Farm
+  summary: Summary
+  reading_count: number
+  flagged_count: number
+  trend: { date: string; volume_m3: number }[]
+}
+
+export interface Portfolio {
+  farms: PortfolioFarm[]
+  total_farms: number
+  total_water_saved_m3: number
+  total_credits: number
+  total_flagged: number
+}

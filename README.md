@@ -40,9 +40,9 @@ Add farm → Green Acres / R. Sharma / 4.5 ha / sugarcane / drip / 2026-09-01 / 
 
 ### Tests
 ```
-cd backend && pytest -q            # 36 tests: API rules, summary maths, Hypothesis properties, evidence, rain check
-cd frontend && npm test            # 16 component tests (Vitest + Testing Library)
-cd frontend && npm run test:e2e    # Playwright: the whole journey in a real browser
+cd backend && pytest -q            # 39 tests: API rules, summary maths, Hypothesis properties, evidence, rain check
+cd frontend && npm test            # 17 component tests (Vitest + Testing Library)
+cd frontend && npm run test:e2e    # Playwright: demo farm, the whole journey, Ctrl+K, in a real browser
 ```
 The end-to-end test starts its own backend (port 8001, throwaway database via `FARM_DB_PATH`) and frontend
 (port 5174), so it never touches your data. Locally it uses the installed Microsoft Edge; CI uses Chromium.
@@ -69,6 +69,7 @@ One farm has many readings. `(farm_id, reading_date)` is unique in the database.
 | GET | /farms/{id}/summary | status "ok" or "insufficient_data" |
 | GET | /farms/{id}/export.csv | signed evidence pack download (see below) |
 | GET | /farms/{id}/rain-check | rain-adjusted saving; 400 without a location; 502 if Open-Meteo is down |
+| GET | /portfolio?crop= | every farm with its summary, flagged count and trend, plus totals |
 | POST | /evidence/verify | multipart field `file`; returns {valid, reason, farm_name} |
 
 Errors are always `{"detail": "<readable message>"}`.
@@ -108,8 +109,16 @@ credit buyer would ask.
   that must hold for *any* data (saving never negative, credits never exceed water saved, order doesn't matter);
   component tests for the UI; one Playwright test for the whole journey, including catching a tampered pack.
 - **CI.** GitHub Actions runs backend tests, frontend lint + unit tests + build, and the Playwright journey.
-- **UX.** Drag-and-drop CSV upload (keyboard accessible), toast notifications, dark mode (remembered, no flash
-  on load), sticky header, loading skeletons.
+- **UX, borrowed from how irrigation platforms and good SaaS dashboards present savings.**
+  - *Portfolio home* (multi-site dashboards like Rachio/Hydrawise): totals across all farms, and a card per farm
+    with a before/after sparkline, the reduction, credits, and an alert chip for flagged days. One request
+    (`GET /portfolio`) instead of one per farm.
+  - *Impact hero* ("prove the savings" reports): the saving counts up, is translated into everyday terms
+    (Olympic pools; a year of water for N people at 135 L/person/day), and shows progress to the next credit.
+  - *"Why you can trust this number"*: every safeguard behind the headline in one checklist.
+  - *Time to value*: on an empty install, **Try a demo farm** builds Green Acres with the sample readings in one click.
+  - *Ctrl+K / ⌘K command menu* to jump to any farm or page; drag-and-drop CSV upload; toasts; dark mode
+    (remembered, no flash on load); skeleton loading; animations respect `prefers-reduced-motion`.
 - **Pastel theme** done entirely through shadcn's CSS variables in `src/index.css`, so components stay stock.
 
 ## Assumptions

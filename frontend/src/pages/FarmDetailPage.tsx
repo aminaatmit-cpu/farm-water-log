@@ -1,5 +1,7 @@
 import { Download, Plus } from "lucide-react"
 import { Link, useParams } from "react-router-dom"
+import ImpactHero from "@/components/readings/ImpactHero"
+import TrustPanel from "@/components/readings/TrustPanel"
 import RainCheckCard from "@/components/readings/RainCheckCard"
 import ReadingsChart from "@/components/readings/ReadingsChart"
 import ReadingsTable from "@/components/readings/ReadingsTable"
@@ -43,9 +45,16 @@ export default function FarmDetailPage() {
         </div>
       </div>
 
+      {summary.status === "ok" && (
+        <div className="grid gap-4 lg:grid-cols-[3fr_2fr]">
+          <ImpactHero farm={farm} summary={summary} />
+          <TrustPanel farm={farm} summary={summary} readings={readings} />
+        </div>
+      )}
+
       <SummaryCards summary={summary} />
 
-      {summary.status === "ok" && <RainCheckCard farm={farm} />}
+      {summary.status === "ok" && <div id="rain-check" className="scroll-mt-24"><RainCheckCard farm={farm} /></div>}
 
       {readings.length === 0 ? (
         <EmptyState text="No readings yet. Use “Add readings” to log one or upload a CSV." />
