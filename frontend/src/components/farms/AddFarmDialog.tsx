@@ -34,6 +34,15 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
 
   const update = (field: keyof FormState, value: string) => setForm({ ...form, [field]: value })
 
+  function handleOpenChange(next: boolean) {
+    setOpen(next)
+    if (!next) {
+      // reopening the dialog should not show messages from the last attempt
+      setErrors({})
+      setServerError(null)
+    }
+  }
+
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     const found = validate(form)
@@ -52,7 +61,7 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
     try {
       await api.createFarm(payload)
       setForm(EMPTY_FORM)
-      setOpen(false)
+      handleOpenChange(false)
       onCreated()
     } catch (e) {
       setServerError((e as Error).message)
@@ -71,7 +80,7 @@ export default function AddFarmDialog({ onCreated }: { onCreated: () => void }) 
   )
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild><Button>Add farm</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader><DialogTitle>Add farm</DialogTitle></DialogHeader>
