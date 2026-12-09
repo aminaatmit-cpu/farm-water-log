@@ -1,5 +1,7 @@
 # Farm Water Log
 
+![CI](https://github.com/aminaatmit-cpu/farm-water-log/actions/workflows/ci.yml/badge.svg)
+
 A small full-stack app that records a farm's daily water use and works out how much water it saved
 after irrigation automation was installed (Airrigate intern assignment).
 
@@ -59,6 +61,7 @@ One farm has many readings. `(farm_id, reading_date)` is unique in the database.
 | GET | /farms/{id}/readings?from=&to= | sorted by date; 400 if from > to |
 | POST | /farms/{id}/readings/upload | multipart field `file`; returns {saved, flagged, rejected[]} |
 | GET | /farms/{id}/summary | status "ok" or "insufficient_data" |
+| GET | /farms/{id}/export.csv | evidence pack download (see below) |
 
 Errors are always `{"detail": "<readable message>"}`.
 
@@ -67,6 +70,18 @@ Errors are always `{"detail": "<readable message>"}`.
   single-reading endpoint and the CSV import, so the rules exist in one place.
 - The summary maths is a pure function in `services/summary.py`, unit-tested with the brief's worked example.
 - Routers only handle HTTP (lookup, status codes). The frontend talks to the API only through `src/lib/api.ts`.
+
+## Beyond the brief
+- **Evidence pack export.** A water credit is only worth something if the saving can be shown, so the farm
+  page has an *Evidence pack* button (`GET /farms/{id}/export.csv`). It returns one CSV with the farm
+  details, the summary numbers and every reading, marked as baseline/post and whether it counted towards
+  the summary (flagged readings are listed with their reason, not hidden).
+- **Chart shows the result, not just the data.** Besides the automation line, dashed lines mark the baseline
+  and post-automation averages, so the reduction is visible at a glance.
+- **Stale responses are ignored.** `useApi` tags each request; if the crop filter changes while a request is
+  in flight, the older response is dropped instead of overwriting the newer one.
+- **CI.** GitHub Actions runs the backend tests and the frontend lint and build on every push.
+- **Pastel theme** done entirely through shadcn's CSS variables in `src/index.css`, so components stay stock.
 
 ## Assumptions
 - **CSV row numbers** are line numbers in the file; the header is row 1, so the first data row is row 2.
@@ -89,11 +104,13 @@ Errors are always `{"detail": "<readable message>"}`.
 - **Flagged (2):** 2026-08-20 = 395.0 m³ (median 119.3) and 2026-10-05 = 365.0 m³ (median 113.7).
 - **Saved:** 122. **Summary:** baseline 119.57 m³/day (60 readings), post 82.03 m³/day (60 readings),
   reduction 31.39 %, water saved 2,252.2 m³, **2 credits**.
+- Note: row 92 (2027-01-15) is rejected because it is in the future *today*. From 15 January 2027
+  the same file would accept it, and the counts above (and the end-to-end test) would change.
 
 ## With another week I would
 - Use Alembic migrations instead of `create_all`, and PostgreSQL for concurrent writes.
 - Do CSV import in one transaction with a preview/confirm step (and batch inserts for big files).
 - Recalculate flags when readings are deleted or the automation date changes; add edit/delete for readings.
 - Generate a typed API client from the OpenAPI spec; add frontend tests (Vitest + Testing Library).
-- Add docker-compose, an evidence-pack export (CSV/PDF), pagination for long reading lists.
+- Add docker-compose, a PDF version of the evidence pack, pagination for long reading lists.
 - Polish the mobile layout and add a date-range filter on the farm detail page.
