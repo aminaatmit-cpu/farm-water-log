@@ -9,7 +9,8 @@ test("the demo button builds a complete example farm", async ({ page }) => {
   const demo = page.getByRole("button", { name: "Try a demo farm" })
   // Runs first: the demo button only shows while there are no farms
   await demo.click()
-  await expect(page.getByText("Demo farm ready")).toBeVisible()
+  // Generous timeout: on a cold dev server the first create + import can take a few seconds
+  await expect(page.getByText("Demo farm ready")).toBeVisible({ timeout: 15_000 })
   await expect(page.getByText("31.4 %")).toBeVisible()
 })
 
