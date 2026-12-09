@@ -72,7 +72,7 @@ def import_csv(db: Session, farm: Farm, content: bytes) -> dict:
     try:
         text = content.decode("utf-8-sig")  # utf-8-sig also strips Excel's BOM
     except UnicodeDecodeError:
-        raise ReadingRejected("File is not a UTF-8 text CSV", status_code=400)
+        raise ReadingRejected("File is not a UTF-8 text CSV", status_code=400) from None
 
     rows = csv.reader(io.StringIO(text))
     header = next(rows, None)
@@ -103,9 +103,9 @@ def _parse_row(row: list[str]) -> tuple[date, float]:
     try:
         reading_date = date.fromisoformat(date_text)
     except ValueError:
-        raise ReadingRejected(f"Invalid date '{date_text}' (expected YYYY-MM-DD)")
+        raise ReadingRejected(f"Invalid date '{date_text}' (expected YYYY-MM-DD)") from None
     try:
         volume_m3 = float(volume_text)
     except ValueError:
-        raise ReadingRejected(f"Invalid volume '{volume_text}'")
+        raise ReadingRejected(f"Invalid volume '{volume_text}'") from None
     return reading_date, volume_m3
